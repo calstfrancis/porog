@@ -58,6 +58,8 @@ pub(crate) fn popover_separator() -> gtk::Separator {
 
 const TRAY_NOTE: &str =
     "An icon with Resume and Open for each app. Closing the window then keeps Porog running.";
+const LOGIN_NOTE: &str =
+    "Porog then waits in the tray after you log in. Its window opens only when you ask.";
 const TRAY_NO_HOST: &str = "Your desktop shows no tray icons. On GNOME, install the AppIndicator extension. Closing the window then keeps Porog running.";
 
 pub fn apply_theme(theme: Theme) {
@@ -112,6 +114,48 @@ pub fn set_tray(
         toasts,
         "The tray choice could not be saved. It lasts until Porog closes.",
     );
+}
+
+/// Turn start-at-login on or off, mark the row once it is true, and say so if it cannot be done.
+fn set_autostart(
+    on: bool,
+    row: &gtk::Button,
+    config: &Rc<RefCell<Config>>,
+    config_path: &Path,
+    toasts: &adw::ToastOverlay,
+) {
+    let (row, config, config_path, toasts) = (
+        row.clone(),
+        config.clone(),
+        config_path.to_path_buf(),
+        toasts.clone(),
+    );
+    glib::spawn_future_local(async move {
+        match crate::autostart::set(on).await {
+            Ok(true) => {
+                if on {
+                    row.add_css_class("fond-toggle-active");
+                } else {
+                    row.remove_css_class("fond-toggle-active");
+                }
+                config.borrow_mut().autostart = on;
+                save_config(
+                    &config,
+                    &config_path,
+                    &toasts,
+                    "The start-at-login choice could not be saved.",
+                );
+            }
+            Ok(false) => toasts.add_toast(adw::Toast::new(if on {
+                "Porog was not allowed to start at login."
+            } else {
+                "Porog could not stop starting at login."
+            })),
+            Err(_) => toasts.add_toast(adw::Toast::new(
+                "Porog could not change whether it starts at login.",
+            )),
+        }
+    });
 }
 
 pub fn build(
@@ -190,12 +234,28 @@ pub fn build(
         .margin_end(10)
         .css_classes(["caption", "fond-quiet"])
         .build();
+    // Start at login: only meaningful with the tray on, since it starts Porog with no window.
+    let login_row = popover_button("Start at login");
+    login_row.set_sensitive(config.borrow().tray);
+    if config.borrow().autostart {
+        login_row.add_css_class("fond-toggle-active");
+    }
+    let login_note = gtk::Label::builder()
+        .label(LOGIN_NOTE)
+        .xalign(0.0)
+        .wrap(true)
+        .max_width_chars(28)
+        .margin_start(10)
+        .margin_end(10)
+        .css_classes(["caption", "fond-quiet"])
+        .build();
     tray_row.connect_clicked({
         let config = config.clone();
         let config_path = config_path.clone();
         let toasts = toasts.clone();
         let tray = tray.clone();
         let lines = lines.clone();
+        let login_row = login_row.clone();
         move |row| {
             let on = !config.borrow().tray;
             if on {
@@ -204,6 +264,20 @@ pub fn build(
                 row.remove_css_class("fond-toggle-active");
             }
             set_tray(on, &tray, &*lines, &config, &config_path, &toasts);
+            login_row.set_sensitive(on);
+            // Without the icon, starting at login would leave Porog running unseen.
+            if !on && config.borrow().autostart {
+                set_autostart(false, &login_row, &config, &config_path, &toasts);
+            }
+        }
+    });
+    login_row.connect_clicked({
+        let config = config.clone();
+        let config_path = config_path.clone();
+        let toasts = toasts.clone();
+        move |row| {
+            let on = !config.borrow().autostart;
+            set_autostart(on, row, &config, &config_path, &toasts);
         }
     });
     // Whether anything is watching for tray icons is asked each time the menu opens.
@@ -221,6 +295,8 @@ pub fn build(
     });
     rows.append(&tray_row);
     rows.append(&tray_note);
+    rows.append(&login_row);
+    rows.append(&login_note);
     rows.append(&popover_separator());
 
     let suite = popover_button("The suite");

@@ -1,6 +1,6 @@
 # Porog — Plan
 
-**Created:** 2026-11-10 · **Status:** Phases 1–14 built; released through 0.7.0. A calm redesign of the
+**Created:** 2026-11-10 · **Status:** Phases 1–14 built; released through 0.8.0. A calm redesign of the
 window, changelog and tray (§4, D15–D18) landed 2026-11-19, unreleased.
 
 Porog (порог, "threshold") is the way back into the Fond suite: Zerkalo, Pereplyot,
@@ -62,7 +62,7 @@ Each change is checked against these. They are the same lenses as Zerkalo's
 │ │ Skrizhal   3 CV entries                 ⋯  ( Open ) │ │
 │ ╰─────────────────────────────────────────────────────╯ │
 ├─────────────────────────────────────────────────────────┤
-│ details                                         v0.7.0  │
+│ details                                         v0.8.0  │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -430,6 +430,45 @@ No GNOME Shell search provider: Cal does not use Activities search (D13).
 - [x] Porog `CLAUDE.md`: `MIN_VERSIONS` and the contract examples in the release checklist.
 - Touches: fond-core, all five apps (tests only), Porog.
 
+### Plan III — a hub you can reach (2026-11-23, Cal: "good plan, go through it until you finish, then release")
+
+Porog was only useful if you remembered to open it. Four phases, in the order Cal agreed.
+
+#### Phase 15 — Trust the real sandbox (partly done)
+- [x] Checked against the installed 0.7.0 flatpak with `flatpak run --command=sh`: inside the sandbox
+      `flatpak-spawn --host flatpak info APP` answers (installed or not), `flatpak-spawn --host test -e PATH`
+      says whether a host file exists, a helper (`sputnik-now`) runs through the host and its reply
+      comes back, and `~/.local/share/fond` is the same directory inside and outside.
+- [x] Found by the smoke test while building Phase 17: the tray menu could be left with an older
+      answer than the rows. Rows change one after another and each sent its lines on a worker thread,
+      so the sends could land out of order; lines read while the icon was still starting were thrown
+      away. Now one send runs at a time, the last lines asked for are the last sent, and lines wait
+      for the icon.
+- [ ] Not tested, needs Cal at a keyboard: a click on Resume/Open in the sandboxed window starting a
+      real app, a file dropped on the sandboxed window (document portal), and the start-at-login
+      switch through the Background portal (it may ask you first).
+
+#### Phase 16 — Search is the front door
+- [x] Typing a letter or digit anywhere in the window that is not a text box starts a search with it.
+      **N and W for a row's note and What's New moved to Alt+N and Alt+W** to make room (D19).
+- [x] With nothing typed, the search box's first line is **Continue**: the newest thing any installed
+      app can resume, found by the time each app wrote for it (`status::latest_resume`; an entry with
+      no readable time is never "newest"). Enter opens it. It is one line, not a list (P6).
+- [x] `porog --continue` does the same without a window, for a keyboard shortcut. If nothing can be
+      continued, or the app does not start, the window opens and says so.
+- Not done, on purpose: results "opening at the place" is each app's own answer (`args`); Porog adds no
+  second guess of where a hit goes.
+
+#### Phase 17 — Leave a note without the window
+- [x] The tray has **Leave a note ▸** with the installed apps; `porog --note=APP` does the same. Both open
+      a small box of their own (not the main window) that writes the same note the row's ⋯ menu does.
+
+#### Phase 18 — Start at login, quietly
+- [x] **Start at login** in the menu, off by default, needs the tray icon (it is what makes a windowless
+      Porog reachable); turning the tray off turns it off. In the sandbox the Background portal writes
+      the entry; outside one Porog writes `~/.config/autostart/`. It runs `porog --background`: the
+      tray icon and no window, rows read at once so the tray menu is ready. Reverses D5, opt-in (O1).
+
 ### Calm redesign (2026-11-19, Cal: "redesign porog, the changelog, and the tray dropdown for beauty,
 simplicity, functionality, and calmness")
 - [x] Rows on one hairline card on the recessed ground (`fond-ground`), the Now card a matching card above,
@@ -484,7 +523,14 @@ Settled 2026-11-19 (calm redesign, chosen by Claude at Cal's request):
 | D17 | The changelog opens on the newest release only; earlier releases are folded until asked for (P6). |
 | D18 | The tray menu stays plain text with no icons, bold or counts; titles are quoted and shortened so the menu stays narrow. |
 
+Settled 2026-11-23 (Plan III, agreed by Cal as "good plan"):
+
+| | Decision |
+|---|---|
+| D19 | Porog may start at login, only when the user turns it on and only with the tray icon on; it then shows no window (reverses D5's "does not start at login", opt-in; closes O1). A row's note and What's New keys became Alt+N and Alt+W so a plain letter can start a search. |
+| D20 | "Continue" is one line, the newest resumable thing across the suite by the time the app wrote. It lives in the search box and on the command line, not as a sixth row, so P1 holds. |
+
 Open:
 
-- **O1.** With the tray on, offer "start at login"? Not without Cal saying so (D5).
+- ~~**O1.** With the tray on, offer "start at login"?~~ Settled 2026-11-23: yes, opt-in (D19).
 - Search source (was open until Phase 4): settled as a helper command per app.

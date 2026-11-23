@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.8.0] "Short Step" — 2026-11-23 — A shorter way back
+
+### Added
+- **Continue.** With nothing typed, the search box's first line is the newest thing any installed app can
+  resume, by the time each app wrote for it; Enter opens it. `porog --continue` does the same with no window,
+  for a keyboard shortcut.
+- **Type to search.** A letter or digit typed anywhere in the window that is not a text box starts a search
+  with it; there is no Ctrl+K to remember first.
+- **Leave a note without the window.** The tray menu has *Leave a note ▸* with each installed app, and
+  `porog --note=zerkalo` does the same: a small box of its own that writes the same note as a row's ⋯ menu.
+- **Start at login**, in the menu, off by default and only with the tray icon on. Porog then starts quietly
+  in the tray after you log in and shows no window until asked (`porog --background`). In the flatpak the
+  desktop's Background portal may ask first.
+
+### Changed
+- A row's note and What's New keys are now **Alt+N** and **Alt+W**, so a plain letter can start a search.
+
+### Fixed
+- The tray menu could be left showing older resume lines than the window: rows change one after another
+  and their updates could arrive out of order, and lines read while the icon was starting were dropped.
+
 ## [0.7.0] "Quiet Lintel" — 2026-11-20 — A calmer window
 
 ### Changed

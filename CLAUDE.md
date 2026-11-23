@@ -30,6 +30,11 @@ data contract, the phases and the settled decisions.
   asking an app for something new, add its first release there so messages can say what to update to.
 - **Helper replies have shared examples** in `fond_status::contracts`; add one for any new reply and test it.
 - **`./smoke-test.sh`** starts the real window headlessly against a fake `flatpak`; run it after window changes.
+- **Plain letters start a search** (window-level key controller in `window.rs`): never give a row or the window
+  a bare-letter shortcut; use Alt+letter. A key handler must ignore keys while a text box has focus.
+- **Start at login is opt-in and needs the tray** (D19). `--background` and `--note` build the window without
+  showing it only when the tray is on (`QUIET_START` in `main.rs`); with no tray they show it, so Porog is
+  never running unseen.
 - Tray (`tray.rs`) runs on its own thread and reaches the GTK thread only through `tray::set_handler`.
 
 ## Version

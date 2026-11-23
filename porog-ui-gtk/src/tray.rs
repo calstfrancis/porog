@@ -12,6 +12,7 @@
 //! Zerkalo
 //! ──────────
 //! Search the suite…
+//! Leave a note   ▸  Sputnik, Pereplyot, Zerkalo
 //! Quit Porog
 //! ```
 //!
@@ -27,7 +28,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use gtk4 as gtk;
 use ksni::blocking::{Handle, TrayMethods};
-use ksni::menu::StandardItem;
+use ksni::menu::{StandardItem, SubMenu};
 use ksni::MenuItem;
 
 /// What a click in the tray menu asks for.
@@ -38,6 +39,8 @@ pub enum TrayCmd {
     /// Resume app N's newest item, as its row's button does.
     Row(usize),
     Search,
+    /// Leave app N a note, in a box of its own.
+    Note(usize),
     Quit,
 }
 
@@ -155,6 +158,29 @@ impl ksni::Tray for PorogTray {
         }
         menu.push(MenuItem::Separator);
         menu.push(item("Search the suite…", true, || TrayCmd::Search));
+        if !self.lines.is_empty() {
+            let notes = self
+                .lines
+                .iter()
+                .map(|line| {
+                    let index = line.index;
+                    StandardItem {
+                        label: label(&line.text),
+                        activate: Box::new(move |_: &mut Self| send(TrayCmd::Note(index))),
+                        ..Default::default()
+                    }
+                    .into()
+                })
+                .collect();
+            menu.push(
+                SubMenu {
+                    label: "Leave a note".into(),
+                    submenu: notes,
+                    ..Default::default()
+                }
+                .into(),
+            );
+        }
         menu.push(item("Quit Porog", true, || TrayCmd::Quit));
         menu
     }
@@ -167,6 +193,11 @@ pub struct Tray {
     hold: RefCell<Option<gio::ApplicationHoldGuard>>,
     /// True from the moment the icon is asked for until it is removed.
     on: std::cell::Cell<bool>,
+    /// The newest lines not yet sent, and whether one send is under way. Rows change one after
+    /// another, and sends that run side by side could land out of order, leaving the menu with
+    /// an older answer: so only one runs at a time and the last lines asked for are the last sent.
+    waiting: RefCell<Option<Vec<Line>>>,
+    sending: std::cell::Cell<bool>,
 }
 
 impl Tray {
@@ -176,6 +207,8 @@ impl Tray {
             handle: Rc::default(),
             hold: RefCell::new(None),
             on: std::cell::Cell::new(false),
+            waiting: RefCell::new(None),
+            sending: std::cell::Cell::new(false),
         })
     }
 
@@ -202,7 +235,13 @@ impl Tray {
             })
             .await;
             match spawned {
-                Ok(Ok(handle)) if tray.on.get() => *tray.handle.borrow_mut() = Some(handle),
+                Ok(Ok(handle)) if tray.on.get() => {
+                    *tray.handle.borrow_mut() = Some(handle);
+                    // Rows read while the icon was starting have newer lines than it began with.
+                    if tray.waiting.borrow().is_some() && !tray.sending.replace(true) {
+                        tray.send_next();
+                    }
+                }
                 Ok(Ok(handle)) => {
                     // Turned off while it was starting.
                     let _ = gio::spawn_blocking(move || handle.shutdown().wait()).await;
@@ -228,12 +267,28 @@ impl Tray {
     }
 
     /// Replace the app lines, off the GTK thread.
-    pub fn update(&self, lines: Vec<Line>) {
-        let Some(handle) = self.handle.borrow().clone() else {
+    pub fn update(self: &Rc<Self>, lines: Vec<Line>) {
+        *self.waiting.borrow_mut() = Some(lines);
+        if !self.sending.replace(true) {
+            self.send_next();
+        }
+    }
+
+    /// Send the lines waiting, and then any that came while that was under way.
+    fn send_next(self: &Rc<Self>) {
+        // With no icon yet the lines stay waiting: they go out when it appears.
+        let handle = self.handle.borrow().clone();
+        let lines = handle
+            .as_ref()
+            .and_then(|_| self.waiting.borrow_mut().take());
+        let (Some(lines), Some(handle)) = (lines, handle) else {
+            self.sending.set(false);
             return;
         };
+        let tray = self.clone();
         glib::spawn_future_local(async move {
             let _ = gio::spawn_blocking(move || handle.update(|t| t.lines = lines)).await;
+            tray.send_next();
         });
     }
 }

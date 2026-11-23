@@ -71,6 +71,9 @@ pub struct Config {
     /// Whether Porog keeps an icon in the system tray, and keeps running when its window is
     /// closed. Off by default.
     pub tray: bool,
+    /// Whether Porog starts at login, quietly in the tray. Only ever on with `tray` on. Off by
+    /// default (`PLAN.md` D19).
+    pub autostart: bool,
     /// The version whose Welcome / What's New window was last shown; empty on a first run.
     pub last_seen_version: String,
     /// One line the user left for themselves per app, keyed by the app's status name

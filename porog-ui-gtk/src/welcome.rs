@@ -13,7 +13,7 @@ use porog_core::config::Config;
 
 use crate::VERSION;
 
-pub(crate) const RELEASE_NAME: &str = "Quiet Lintel";
+pub(crate) const RELEASE_NAME: &str = "Short Step";
 
 /// Show the window if this version has not been seen: the welcome the first time ever,
 /// What's New after an update.
@@ -147,16 +147,20 @@ fn fill_apps(apps: &gtk::Box) {
 /// Updated at release time, with `RELEASE_NAME`.
 const NEW: &[(&str, &str)] = &[
     (
-        "A calmer window",
-        "The five rows sit on one card, and each row's pencil and What's New icons are now one quiet ⋯ menu that says in words what it does. Resume is a soft fill and Open an outline, so you can tell them apart by shape. Search is in the header.",
+        "Continue where you left off",
+        "Press Ctrl+K with nothing typed: the first line is the newest thing any of your apps can resume. Enter opens it. Or run porog --continue from a keyboard shortcut.",
     ),
     (
-        "A changelog you can read",
-        "The release you have is open, with what changed in each section; earlier releases are one line each until you open them.",
+        "Just type to search",
+        "A letter typed anywhere in the window starts a search. A row's note and What's New keys are now Alt+N and Alt+W.",
     ),
     (
-        "A clearer tray menu",
-        "Resume lines read Resume “title”, long titles are cut at a word, and a title with an underscore no longer loses it.",
+        "Leave a note without the window",
+        "The tray menu's Leave a note opens a small box for any app, and so does porog --note=zerkalo.",
+    ),
+    (
+        "Start at login, if you want it",
+        "Off by default. In the menu, with the tray icon on, Porog waits quietly in the tray after you log in and shows no window until you ask.",
     ),
 ];
 

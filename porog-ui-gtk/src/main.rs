@@ -3,10 +3,12 @@
 //! One window: a fixed row per Fond app. See `PLAN.md` for what each later phase adds
 //! (Resume, the Now card, Ctrl+K search) and for the rules the layout follows.
 
+mod autostart;
 mod changelog;
 mod install;
 mod menu;
 mod news;
+mod note_box;
 mod now_area;
 mod portal;
 mod row;
@@ -122,6 +124,27 @@ fn main() -> glib::ExitCode {
         );
     }
     app.add_main_option(
+        "note",
+        glib::Char(0),
+        glib::OptionFlags::NONE,
+        glib::OptionArg::String,
+        "Leave a note for an app, in a small box of its own",
+        Some("APP"),
+    );
+    for (name, help) in [
+        ("continue", "Resume the newest thing any app can resume"),
+        ("background", "Start quietly in the tray, with no window"),
+    ] {
+        app.add_main_option(
+            name,
+            glib::Char(0),
+            glib::OptionFlags::NONE,
+            glib::OptionArg::None,
+            help,
+            None,
+        );
+    }
+    app.add_main_option(
         "search-box",
         glib::Char(0),
         glib::OptionFlags::NONE,
@@ -131,7 +154,7 @@ fn main() -> glib::ExitCode {
     );
     app.connect_command_line(|app, line| {
         let options = line.options_dict();
-        let mut args: Vec<String> = ["resume", "open", "search"]
+        let mut args: Vec<String> = ["resume", "open", "search", "note"]
             .into_iter()
             .filter_map(|name| {
                 let value = options.lookup_value(name, None)?;
@@ -141,6 +164,11 @@ fn main() -> glib::ExitCode {
             .collect();
         if options.contains("search-box") {
             args.push("--search".to_string());
+        }
+        for flag in ["continue", "background"] {
+            if options.contains(flag) {
+                args.push(format!("--{flag}"));
+            }
         }
         let cli = match porog_core::cli::parse(&args) {
             Ok(cli) => cli,
@@ -155,11 +183,23 @@ fn main() -> glib::ExitCode {
     app.run()
 }
 
+/// Set when this run was asked to start without a window (`--background`, `--note`): the window
+/// is then built but not shown, provided the tray icon is on to reach it by. Read once, by
+/// [`window::build`].
+pub static QUIET_START: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// Do what the command line asked, in the running Porog or a new one. A request for a row
 /// does not raise an existing window: the point is to get to the app, not to Porog.
 fn run_cli(app: &adw::Application, cli: porog_core::cli::Cli) {
     use porog_core::cli::Cli;
     let existing = app.windows().into_iter().next();
+    if existing.is_none() && matches!(cli, Cli::Background | Cli::Note(_)) {
+        QUIET_START.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    // Starting at login never raises a window that is already there.
+    if existing.is_some() && matches!(cli, Cli::Background) {
+        return;
+    }
     if existing.is_none() || matches!(cli, Cli::Show) {
         app.activate();
     }
@@ -173,7 +213,9 @@ fn run_cli(app: &adw::Application, cli: porog_core::cli::Cli) {
         gtk::gio::prelude::ActionGroupExt::activate_action(&window, name, target.as_ref());
     };
     match cli {
-        Cli::Show => {}
+        Cli::Show | Cli::Background => {}
+        Cli::Continue => act("continue", None),
+        Cli::Note(row) => act("note-box", Some((row as i32).to_variant())),
         Cli::Resume(row) => act("open-app-now", Some((row as i32).to_variant())),
         Cli::Open(row) => act("open-plain", Some((row as i32).to_variant())),
         Cli::Search(words) if words.trim().is_empty() => {

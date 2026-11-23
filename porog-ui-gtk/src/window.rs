@@ -183,6 +183,7 @@ pub fn build(app: &adw::Application) {
     menu::apply_theme(config.borrow().theme);
     let details = Rc::new(Cell::new(config.borrow().details));
 
+    let quiet = crate::QUIET_START.swap(false, std::sync::atomic::Ordering::Relaxed);
     let toasts = adw::ToastOverlay::new();
 
     // Enter (or a double click) on a row does what its button says; a single click acts
@@ -220,6 +221,7 @@ pub fn build(app: &adw::Application) {
     }
 
     let (now_card, now_area) = NowArea::new(&toasts, details.clone());
+    let now_for_start = now_area.clone();
     let details_toggle = gtk::Button::builder()
         .label("details")
         .tooltip_text(
@@ -374,22 +376,79 @@ pub fn build(app: &adw::Application) {
     row_action("app-news", AppRow::show_news);
     list.connect_row_activated(move |_, row| open_app.activate(Some(&row.index().to_variant())));
 
+    // Resume the newest thing in any app: one action for `porog --continue` and, through the
+    // search box, Enter on its first line.
+    let continue_action = gio::SimpleAction::new("continue", None);
+    continue_action.connect_activate({
+        let window = window.clone();
+        let toasts = toasts.clone();
+        move |_, _| {
+            let (window, toasts) = (window.clone(), toasts.clone());
+            glib::spawn_future_local(async move {
+                let found = gio::spawn_blocking(porog_core::status::continue_target)
+                    .await
+                    .ok()
+                    .flatten();
+                let Some(found) = found else {
+                    window.present();
+                    toasts.add_toast(adw::Toast::new(
+                        "Nothing to continue yet. No app has something to resume.",
+                    ));
+                    return;
+                };
+                let app = &APPS[found.row];
+                let args = found.entry.args;
+                let started = gio::spawn_blocking(move || porog_core::launch(app, &args)).await;
+                if !matches!(started, Ok(Ok(()))) {
+                    window.present();
+                    toasts.add_toast(adw::Toast::new(&format!("{} did not start.", app.name)));
+                }
+            });
+        }
+    });
+    window.add_action(&continue_action);
+    // A note for one app in a box of its own, so the tray and `porog --note=APP` need no window.
+    let note_box = gio::SimpleAction::new("note-box", Some(glib::VariantTy::INT32));
+    note_box.connect_activate({
+        let rows = rows.clone();
+        let config = config.clone();
+        let config_path = config_path.clone();
+        let application = app.clone();
+        move |_, index| {
+            let Some(index) = index
+                .and_then(|index| index.get::<i32>())
+                .and_then(|index| usize::try_from(index).ok())
+                .filter(|index| *index < APPS.len())
+            else {
+                return;
+            };
+            let rows = rows.clone();
+            let config_for_saved = config.clone();
+            crate::note_box::show(
+                &application,
+                &APPS[index],
+                &config,
+                config_path.clone(),
+                move || rows[index].note_changed(&config_for_saved.borrow()),
+            );
+        }
+    });
+    window.add_action(&note_box);
     let shortcuts_action = gio::SimpleAction::new("shortcuts", None);
     shortcuts_action.connect_activate({
         let window = window.clone();
         move |_, _| crate::shortcuts::show(&window)
     });
     window.add_action(&shortcuts_action);
-    // N and W act on the row that has the focus: its note, its What's New.
+    // Alt+N and Alt+W act on the row that has the focus: its note, its What's New. Plain letters
+    // are left for typing a search (below).
     let row_keys = gtk::EventControllerKey::new();
     row_keys.connect_key_pressed({
         let rows = rows.clone();
         let list = list.clone();
         move |_, key, _, state| {
-            let modified = gtk::gdk::ModifierType::CONTROL_MASK
-                | gtk::gdk::ModifierType::ALT_MASK
-                | gtk::gdk::ModifierType::SUPER_MASK;
-            if state.intersects(modified) {
+            let others = gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::SUPER_MASK;
+            if state.intersects(others) || !state.contains(gtk::gdk::ModifierType::ALT_MASK) {
                 return glib::Propagation::Proceed;
             }
             let Some(row) = list
@@ -408,6 +467,34 @@ pub fn build(app: &adw::Application) {
         }
     });
     list.add_controller(row_keys);
+    // Typing a letter or digit anywhere that is not a text box starts a search with it: the
+    // search is the front door, so there is no Ctrl+K to remember first.
+    let type_to_search = gtk::EventControllerKey::new();
+    type_to_search.connect_key_pressed({
+        let window = window.clone();
+        move |_, key, _, state| {
+            let held = gtk::gdk::ModifierType::CONTROL_MASK
+                | gtk::gdk::ModifierType::ALT_MASK
+                | gtk::gdk::ModifierType::SUPER_MASK;
+            let typing = gtk::prelude::GtkWindowExt::focus(&window).is_some_and(|focus| {
+                focus.ancestor(gtk::Editable::static_type()).is_some()
+                    || focus.is::<gtk::Editable>()
+            });
+            let Some(letter) = key.to_unicode().filter(|c| c.is_alphanumeric()) else {
+                return glib::Propagation::Proceed;
+            };
+            if state.intersects(held) || typing {
+                return glib::Propagation::Proceed;
+            }
+            gio::prelude::ActionGroupExt::activate_action(
+                &window,
+                "search-for",
+                Some(&letter.to_string().to_variant()),
+            );
+            glib::Propagation::Stop
+        }
+    });
+    window.add_controller(type_to_search);
     let show_changelog = gio::SimpleAction::new("changelog", None);
     show_changelog.connect_activate({
         let window = window.clone();
@@ -475,6 +562,13 @@ pub fn build(app: &adw::Application) {
                 window.present();
                 gio::prelude::ActionGroupExt::activate_action(&window, "search", None);
             }
+            TrayCmd::Note(index) => {
+                gio::prelude::ActionGroupExt::activate_action(
+                    &window,
+                    "note-box",
+                    Some(&(index as i32).to_variant()),
+                );
+            }
             TrayCmd::Quit => app.quit(),
         }
     });
@@ -497,6 +591,13 @@ pub fn build(app: &adw::Application) {
     // Start on the first row, so Enter and the arrow keys work at once.
     if let Some(first) = list.row_at_index(0) {
         GtkWindowExt::set_focus(&window, Some(&first));
+    }
+    // Started at login: the tray icon is the way in, so the window waits to be asked for. The
+    // rows are read now, since nothing will focus the window to do it.
+    if quiet && tray.is_on() {
+        now_for_start.refresh();
+        rows.iter().for_each(AppRow::refresh);
+        return;
     }
     window.present();
     welcome::maybe_show(&window, &config, &config_path, &toasts);

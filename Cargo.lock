@@ -971,8 +971,9 @@ dependencies = [
 
 [[package]]
 name = "porog-ui-gtk"
-version = "0.7.0"
+version = "0.8.0"
 dependencies = [
+ "futures-channel",
  "gtk4",
  "ksni",
  "libadwaita",

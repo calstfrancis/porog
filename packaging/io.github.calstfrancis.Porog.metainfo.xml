@@ -37,6 +37,13 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.8.0" date="2026-11-23">
+      <description>
+        <p>0.8.0 "Short Step" — a shorter way back: Ctrl+K with nothing typed offers to continue the
+        newest thing in any app, a typed letter starts a search, the tray can leave an app a note
+        without the window, and Porog can start quietly in the tray at login if you turn that on.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-11-20">
       <description>
         <p>0.7.0 "Quiet Lintel" — a calmer window: the five rows sit on one card with a quiet ⋯ menu

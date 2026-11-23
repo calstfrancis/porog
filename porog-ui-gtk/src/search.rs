@@ -32,6 +32,10 @@ type Target = (gtk::ListBoxRow, &'static App, Vec<String>);
 /// app answers without moving the others.
 type Groups = Rc<RefCell<Vec<Vec<gtk::ListBoxRow>>>>;
 
+/// Where "Continue" goes: the app and the hit that reopens the newest thing. Found once per
+/// search window, off the main thread, and put back whenever the box is empty again.
+type Continue = Rc<RefCell<Option<(&'static App, Hit)>>>;
+
 pub fn show(parent: &adw::ApplicationWindow, toasts: &adw::ToastOverlay, query: &str) {
     let entry = gtk::SearchEntry::builder()
         .placeholder_text("Search the suite")
@@ -85,8 +89,10 @@ pub fn show(parent: &adw::ApplicationWindow, toasts: &adw::ToastOverlay, query: 
     let cancel: Rc<RefCell<Arc<AtomicBool>>> = Rc::default();
     let targets: Rc<RefCell<Vec<Target>>> = Rc::default();
     let groups: Groups = Rc::default();
+    let continue_hit: Continue = Rc::default();
 
     entry.connect_search_changed({
+        let continue_hit = continue_hit.clone();
         let list = list.clone();
         let line = line.clone();
         let latest = latest.clone();
@@ -106,6 +112,10 @@ pub fn show(parent: &adw::ApplicationWindow, toasts: &adw::ToastOverlay, query: 
             let number = latest.get() + 1;
             latest.set(number);
             clear(&list, &targets, &groups);
+            if query.trim().is_empty() {
+                offer_continue(&continue_hit, &list, &line, &targets);
+                return;
+            }
             if !search::is_askable(&query) {
                 line.set_label(HINT);
                 return;
@@ -202,6 +212,41 @@ pub fn show(parent: &adw::ApplicationWindow, toasts: &adw::ToastOverlay, query: 
 
     window.present();
     entry.grab_focus();
+    // With nothing typed, the first line is where the user last was, found while they look.
+    if query.trim().is_empty() && LAST_QUERY.with(|last| last.borrow().is_empty()) {
+        glib::spawn_future_local({
+            let (entry, list, line) = (entry.clone(), list.clone(), line.clone());
+            let (targets, continue_hit) = (targets.clone(), continue_hit.clone());
+            async move {
+                let found = gio::spawn_blocking(porog_core::status::continue_target)
+                    .await
+                    .ok()
+                    .flatten();
+                *continue_hit.borrow_mut() = found.map(|found| {
+                    let app = &APPS[found.row];
+                    let now = porog_core::status::now();
+                    let mut parts = vec![app.name.to_string()];
+                    parts.extend(found.entry.detail.clone().filter(|d| !d.trim().is_empty()));
+                    parts.extend(
+                        found
+                            .entry
+                            .at
+                            .as_deref()
+                            .and_then(|at| porog_core::status::describe_when(at, now)),
+                    );
+                    let hit = Hit {
+                        title: found.entry.title.trim().to_string(),
+                        detail: parts.join(" · "),
+                        args: found.entry.args,
+                    };
+                    (app, hit)
+                });
+                if entry.text().trim().is_empty() {
+                    offer_continue(&continue_hit, &list, &line, &targets);
+                }
+            }
+        });
+    }
     // Words given up front (`porog --search=WORDS`) are asked at once; otherwise the last
     // words typed come back, selected, so typing replaces them and Enter asks again.
     let given = query.trim();
@@ -218,6 +263,28 @@ pub fn show(parent: &adw::ApplicationWindow, toasts: &adw::ToastOverlay, query: 
 }
 
 const HINT: &str = "Type two or more letters, then pause.";
+const CONTINUE_HINT: &str = "Enter continues where you left off. Or type two or more letters.";
+
+/// Put the "Continue" line at the top of an empty box, when there is somewhere to continue.
+fn offer_continue(
+    continue_hit: &Continue,
+    list: &gtk::ListBox,
+    line: &gtk::Label,
+    targets: &Rc<RefCell<Vec<Target>>>,
+) {
+    let Some((app, hit)) = continue_hit.borrow().clone() else {
+        line.set_label(HINT);
+        return;
+    };
+    if list.row_at_index(0).is_some() {
+        return;
+    }
+    list.append(&heading_row("Continue"));
+    let row = hit_row(&hit, "");
+    targets.borrow_mut().push((row.clone(), app, hit.args));
+    list.append(&row);
+    line.set_label(CONTINUE_HINT);
+}
 
 /// Ask every app, showing each group as soon as its app answers. Until then a group says
 /// "Asking…", so the groups are all there, in order, from the first moment.

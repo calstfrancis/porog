@@ -1,4 +1,4 @@
-# Porog v0.7.0 "Quiet Lintel"
+# Porog v0.8.0 "Short Step"
 
 Install via Flatpak:
 
@@ -18,11 +18,15 @@ flatpak update io.github.calstfrancis.Porog
 
 ### What's new
 
-A calmer window. The five rows now sit together on one card, and the pencil and What's New icons beside each button are a single quiet ⋯ menu whose items say in words what they do: open without resuming, leave or clear a note, see what's new. Resume is a soft filled button and Open an outlined one, so you can tell them apart by shape. Search sits in the header, and on a narrow window the Now card's buttons move under its words.
+A shorter way back. Press Ctrl+K with nothing typed and the first line is *Continue*: the newest thing any of your apps can resume, by the time each app wrote for it. Enter opens it. `porog --continue` does the same with no window, so one keyboard shortcut can take you straight back.
 
-The changelog is laid out instead of shown as raw text: the release you have is open, and earlier ones fold to a single line each.
+A letter typed anywhere in the window now starts a search, so there is no shortcut to remember first. To make room, a row's note and What's New keys became Alt+N and Alt+W.
 
-The tray menu reads Resume “title”, cuts long titles at a word, and no longer drops the underscore from a title like essay_2.typ.
+The tray menu has *Leave a note*, and so does `porog --note=zerkalo`: a small box that writes the same note a row's ⋯ menu does, without opening the window.
+
+*Start at login* (in the menu, off by default, needs the tray icon) starts Porog quietly after you log in: the tray icon, no window, until you ask. Your desktop may ask first.
+
+Also fixed: the tray menu could show older resume lines than the window.
 
 ### Full changelog
 

@@ -380,6 +380,11 @@ impl AppRow {
         });
     }
 
+    /// The note was changed somewhere else (the note box): show it under the row.
+    pub(crate) fn note_changed(&self, config: &Config) {
+        self.menu.show_note(config, self.app);
+    }
+
     /// Open the note box, as the menu's "Leave a note…" does.
     pub(crate) fn edit_note(&self) {
         self.menu.edit_note();
@@ -487,9 +492,9 @@ impl RowMenu {
         toasts: &adw::ToastOverlay,
     ) -> Self {
         let plain = menu::menu_item(&format!("Open {} without resuming", app.name), None);
-        let note = menu::menu_item("Leave a note…", Some("N"));
+        let note = menu::menu_item("Leave a note…", Some("Alt+N"));
         let clear = menu::menu_item("Clear the note", None);
-        let news = menu::menu_item(&format!("What's new in {}", app.name), Some("W"));
+        let news = menu::menu_item(&format!("What's new in {}", app.name), Some("Alt+W"));
         let items = gtk::Box::new(gtk::Orientation::Vertical, 2);
         items.append(&plain);
         items.append(&note);
@@ -616,7 +621,7 @@ impl RowMenu {
         menu
     }
 
-    /// Open the menu straight on the note box, for the N key.
+    /// Open the menu straight on the note box, for the Alt+N key.
     fn edit_note(&self) {
         self.pages.set_visible_child_name("note");
         self.button.popup();

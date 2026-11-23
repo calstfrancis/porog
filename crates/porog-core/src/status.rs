@@ -96,6 +96,60 @@ fn path_exists(path: &str, sandboxed: bool) -> bool {
         .unwrap_or(false)
 }
 
+/// Where "Continue" would take the user: the newest thing any installed app can resume.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Continue {
+    /// Index into [`crate::APPS`].
+    pub row: usize,
+    pub entry: ResumeEntry,
+}
+
+/// The newest resumable entry across the apps, by the time each app wrote for it. An entry
+/// with no readable time is never the newest: Porog cannot say it is. Ties go to the earlier
+/// row, so the answer does not depend on which app was read first.
+pub fn latest_resume(states: &[RowState]) -> Option<Continue> {
+    let mut best: Option<(DateTime<FixedOffset>, usize, &ResumeEntry)> = None;
+    for (row, state) in states.iter().enumerate().filter(|(_, s)| s.installed) {
+        for entry in &state.resume {
+            let Some(at) = entry
+                .at
+                .as_deref()
+                .and_then(|at| DateTime::parse_from_rfc3339(at).ok())
+            else {
+                continue;
+            };
+            if best.map_or(true, |(newest, _, _)| at > newest) {
+                best = Some((at, row, entry));
+            }
+        }
+    }
+    best.map(|(_, row, entry)| Continue {
+        row,
+        entry: entry.clone(),
+    })
+}
+
+/// Read every app's row state at once and pick [`latest_resume`]. Blocks, so call it from a
+/// worker thread; the five `flatpak info` checks run side by side.
+pub fn continue_target() -> Option<Continue> {
+    let dir = status_dir();
+    let sandboxed = crate::in_flatpak_sandbox();
+    let states: Vec<RowState> = std::thread::scope(|scope| {
+        let handles: Vec<_> = crate::APPS
+            .iter()
+            .map(|app| {
+                let dir = dir.clone();
+                scope.spawn(move || row_state(app, dir.as_deref(), sandboxed))
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().unwrap_or_default())
+            .collect()
+    });
+    latest_resume(&states)
+}
+
 /// The longest title the tray menu shows before cutting it with "…": a menu as wide as a
 /// long file name is hard to read at a glance.
 pub const TRAY_TITLE_MAX: usize = 36;
@@ -192,6 +246,63 @@ mod tests {
 
     fn now() -> DateTime<FixedOffset> {
         DateTime::parse_from_rfc3339("2026-11-10T09:15:00-04:00").unwrap()
+    }
+
+    fn dated(title: &str, at: &str) -> ResumeEntry {
+        ResumeEntry {
+            at: Some(at.to_string()),
+            ..entry(title, &["/tmp/x"])
+        }
+    }
+
+    fn state(installed: bool, entries: Vec<ResumeEntry>) -> RowState {
+        RowState {
+            installed,
+            summary: None,
+            resume: entries,
+        }
+    }
+
+    #[test]
+    fn continue_is_the_newest_thing_across_the_apps() {
+        let states = vec![
+            state(true, vec![dated("old.pdf", "2026-11-09T10:00:00-04:00")]),
+            state(
+                true,
+                vec![
+                    dated("new.typ", "2026-11-10T08:00:00-04:00"),
+                    dated("older.typ", "2026-11-01T08:00:00-04:00"),
+                ],
+            ),
+            state(true, vec![]),
+        ];
+        let found = latest_resume(&states).unwrap();
+        assert_eq!((found.row, found.entry.title.as_str()), (1, "new.typ"));
+    }
+
+    #[test]
+    fn continue_skips_missing_apps_and_entries_with_no_time() {
+        let states = vec![
+            state(false, vec![dated("gone", "2026-11-11T08:00:00-04:00")]),
+            state(true, vec![entry("undated", &["/tmp/x"])]),
+            state(true, vec![dated("kept", "2026-11-02T08:00:00-04:00")]),
+        ];
+        assert_eq!(latest_resume(&states).unwrap().entry.title, "kept");
+        assert_eq!(
+            latest_resume(&[state(true, vec![entry("a", &["/x"])])]),
+            None
+        );
+        assert_eq!(latest_resume(&[]), None);
+    }
+
+    #[test]
+    fn continue_ties_go_to_the_earlier_row() {
+        let same = "2026-11-10T08:00:00-04:00";
+        let states = vec![
+            state(true, vec![dated("first", same)]),
+            state(true, vec![dated("second", same)]),
+        ];
+        assert_eq!(latest_resume(&states).unwrap().row, 0);
     }
 
     #[test]
