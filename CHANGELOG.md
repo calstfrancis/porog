@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — One GitHub sign-in, from Porog
+
+### Added
+- **GitHub sign-in** in the menu. Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their
+  backups, and Porog can now sign in or out for all of them. The window says which account is signed in,
+  or shows the code to enter on GitHub with *Open GitHub* and *Copy code*. Signing out here signs out of
+  all three. Under the menu row a quiet line says whether you are signed in. Porog itself never uses the
+  sign-in. The flatpak now asks for network access and the system keyring for this.
+
 ## [0.8.0] "Short Step" — 2026-11-23 — A shorter way back
 
 ### Added

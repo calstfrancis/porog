@@ -14,6 +14,9 @@ data contract, the phases and the settled decisions.
 - **Porog links none of the apps.** No `sputnik-core`, `fond-bib` or other app crate as a
   dependency, and no reading of an app's private files. It reads the status files the apps
   write and starts them with `flatpak run` (`PLAN.md` §3).
+- **The GitHub sign-in is the suite's, not Porog's.** `github.rs` keeps the shared token through
+  `fond-github` (a shared fond-core crate, like `fond-status`, so P7 holds) and never uses it. Every call
+  into `fond-github` blocks (keyring, HTTP): run it in `gio::spawn_blocking`.
 - **The five rows never reorder, hide or multiply.** `porog_core::APPS` is the order.
 - **Nothing refreshes while the window is focused.** Refresh on focus gain only.
 - **Every command and file read runs off the GTK main thread** (`gio::spawn_blocking`),

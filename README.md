@@ -25,7 +25,7 @@ that row until you clear it, and the app's What's New. Drop a PDF or EPUB on the
 Pereplyot, or a `.typ` file to edit it in Zerkalo. The `details` word in the status bar shows the
 last three things per app. A button reads "Starting…" until its app is running.
 
-The menu (top right) has the System / Light / Dark theme choice, *The suite* (each app's version and what it answers), the changelog and About.
+The menu (top right) has the System / Light / Dark theme choice, *GitHub sign-in* (the one GitHub sign-in Sputnik, Kartoteka and Zerkalo share for backups: sign in or out for all of them), *The suite* (each app's version and what it answers), the changelog and About.
 The version number at the bottom right also opens the changelog: the release you have in full, earlier ones
 folded to one line each until opened. The theme choice is kept in `~/.config/porog/config.json`.
 

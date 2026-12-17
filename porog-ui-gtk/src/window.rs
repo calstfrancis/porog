@@ -526,6 +526,12 @@ pub fn build(app: &adw::Application) {
         move |_, _| crate::suite::show(&window)
     });
     window.add_action(&suite_action);
+    let github_action = gio::SimpleAction::new("github", None);
+    github_action.connect_activate({
+        let window = window.clone();
+        move |_, _| crate::github::show(&window)
+    });
+    window.add_action(&github_action);
     let whats_new = gio::SimpleAction::new("whats-new", None);
     whats_new.connect_activate({
         let window = window.clone();

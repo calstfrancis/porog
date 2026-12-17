@@ -12,5 +12,7 @@ repository = "https://github.com/calstfrancis/porog"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-# The status-file schema shared with the Fond apps, from fond-core.
-fond-status = { git = "https://github.com/calstfrancis/fond-core", rev = "3364c34cb1f0bec978596270a753abb0e91ea398" }
+# The status-file schema shared with the Fond apps, and the one GitHub sign-in they share, from
+# fond-core. One rev for both: a second rev breaks the offline flatpak build's single cargo source.
+fond-status = { git = "https://github.com/calstfrancis/fond-core", rev = "481c27a4d892e6a3f052d22d43aff3bcebaeb8da" }
+fond-github = { git = "https://github.com/calstfrancis/fond-core", rev = "481c27a4d892e6a3f052d22d43aff3bcebaeb8da" }

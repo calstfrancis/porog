@@ -299,6 +299,39 @@ pub fn build(
     rows.append(&login_note);
     rows.append(&popover_separator());
 
+    // The GitHub sign-in the Fond apps share, and under it whether one is kept, read from the
+    // keyring each time the menu opens (no network).
+    let github_row = popover_button("GitHub sign-in…");
+    let github_note = gtk::Label::builder()
+        .label("")
+        .xalign(0.0)
+        .wrap(true)
+        .max_width_chars(28)
+        .margin_start(10)
+        .margin_end(10)
+        .css_classes(["caption", "fond-quiet"])
+        .build();
+    github_row.connect_clicked({
+        let popover = popover.clone();
+        let window = window.clone();
+        move |_| {
+            popover.popdown();
+            gio::prelude::ActionGroupExt::activate_action(&window, "github", None);
+        }
+    });
+    popover.connect_show({
+        let github_note = github_note.clone();
+        move |_| {
+            let github_note = github_note.clone();
+            glib::spawn_future_local(async move {
+                github_note.set_label(crate::github::standing().await.note());
+            });
+        }
+    });
+    rows.append(&github_row);
+    rows.append(&github_note);
+    rows.append(&popover_separator());
+
     let suite = popover_button("The suite");
     let shortcuts = menu_item("Keyboard shortcuts", Some("Ctrl+?"));
     let whats_new = popover_button("What's New");

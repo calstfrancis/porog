@@ -23,6 +23,11 @@ finish-args:
   # The status files the Fond apps write (PLAN.md §3.1). `:create` because flatpak
   # skips a path that does not exist yet, and no app may have written one so far.
   - --filesystem=xdg-data/fond:create
+  # The GitHub sign-in the Fond apps share (menu → GitHub sign-in): the device flow and the
+  # account lookup reach github.com, and the token is kept in the system keyring under the Fond
+  # name, where Sputnik, Kartoteka and Zerkalo read it.
+  - --share=network
+  - --talk-name=org.freedesktop.secrets
   # Nothing else on disk: Porog's own config stays in the sandbox's config dir, and it asks
   # the host whether a resume target still exists rather than being granted the home dir.
 
