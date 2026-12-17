@@ -58,7 +58,8 @@ exists).
 at release, with the CHANGELOG heading and the metainfo entry. Unreleased work sits under
 `## [Unreleased] — Title`; at release that heading becomes `## [X.Y.Z] "Name" — DATE — Title`, the shape
 `porog_core::changelog` parses for the changelog window (its test reads the real file). `./release-preflight.sh` cross-checks
-all of it. `./capture-screenshots.sh` refreshes `screenshots/` from fictional status files and a fake
+all of it. A release is that bump pushed to main: `release-flatpak.yml` tags the commit itself
+and publishes the flatpak in the same run (no tag push, no laptop step). `./capture-screenshots.sh` refreshes `screenshots/` from fictional status files and a fake
 `flatpak` (needs `cargo build --release`). `POROG_NO_WELCOME=1` hides the Welcome window.
 `fond-status` is a git dependency on `fond-core` (one rev, shared with every app that links `fond-core`
 crates: a second rev breaks the offline flatpak build's single cargo source entry).

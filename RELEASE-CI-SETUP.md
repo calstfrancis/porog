@@ -72,9 +72,14 @@ gh workflow run release-flatpak.yml --repo calstfrancis/porog -f version=0.1.0
 (Use whatever version is currently in `porog-ui-gtk/Cargo.toml` — the workflow checks
 it matches.) Watch it at
 https://github.com/calstfrancis/porog/actions/workflows/release-flatpak.yml — a
-manual-dispatch run skips the "CI must have passed" gate (there's no fresh commit to check
-against) but does everything else for real, including the actual push to the public flatpak
-repo. Worth doing once before relying on this for a real release.
+manual-dispatch run still requires CI to have passed for the commit it builds, and does
+everything else for real, including the actual push to the public flatpak repo.
+
+## How a release runs
+
+A release is a version bump in `porog-ui-gtk/Cargo.toml` pushed to main. The workflow's
+`tag-version-bump` job sees a version with no tag yet, tags that commit (annotated), and
+the same run publishes the flatpak once CI has passed. Nothing has to be pushed by hand.
 
 ## Until these secrets are set
 

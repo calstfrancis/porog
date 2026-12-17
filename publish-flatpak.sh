@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # publish-flatpak.sh — push a release; GitHub Actions builds and publishes it
 #
+# Usually not needed: pushing a version bump to main is enough. release-flatpak.yml
+# then tags that commit itself and publishes in the same run. This script remains for
+# pushing main and a tag together by hand.
+#
 # Usage:
 #   ./publish-flatpak.sh 0.1.0
 #
