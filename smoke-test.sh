@@ -40,9 +40,11 @@ cat >"$W/session.conf" <<'CONF'
 <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>
 CONF
 
-Xvfb -displayfd 3 -screen 0 1000x800x24 3>"$W/display" >/dev/null 2>&1 &
+Xvfb -displayfd 3 -screen 0 1000x800x24 3>"$W/display" >"$W/xvfb.log" 2>&1 &
 XVFB=$!
-for _ in $(seq 50); do [ -s "$W/display" ] && break; sleep 0.1; done
+# CI's Xvfb sometimes takes longer than 5 s to start; give it 30 and say why if it doesn't.
+for _ in $(seq 300); do [ -s "$W/display" ] && break; sleep 0.1; done
+[ -s "$W/display" ] || { echo "Xvfb did not start"; cat "$W/xvfb.log"; exit 2; }
 export DISPLAY=":$(tr -d '\n' <"$W/display")"
 export GDK_BACKEND=x11 GTK_A11Y=none ADW_DISABLE_PORTAL=1 POROG_NO_WELCOME=1
 export HOME="$W/home" XDG_CONFIG_HOME="$W/config" XDG_DATA_HOME="$W/data" FOND_STATUS_DIR="$W/status"
