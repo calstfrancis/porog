@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] — One GitHub sign-in, from Porog
+## [0.9.0] "Spare Key" — 2026-12-17 — One GitHub sign-in, from Porog
 
 ### Added
 - **GitHub sign-in** in the menu. Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their

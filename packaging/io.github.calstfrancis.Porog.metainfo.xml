@@ -37,6 +37,13 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.9.0" date="2026-12-17">
+      <description>
+        <p>0.9.0 "Spare Key" — one GitHub sign-in, from Porog: the menu's GitHub sign-in signs Sputnik,
+        Kartoteka and Zerkalo in or out together and says which account is signed in. Porog never
+        uses the sign-in itself; the flatpak now has network and keyring access for it.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-11-23">
       <description>
         <p>0.8.0 "Short Step" — a shorter way back: Ctrl+K with nothing typed offers to continue the

@@ -13,7 +13,7 @@ use porog_core::config::Config;
 
 use crate::VERSION;
 
-pub(crate) const RELEASE_NAME: &str = "Short Step";
+pub(crate) const RELEASE_NAME: &str = "Spare Key";
 
 /// Show the window if this version has not been seen: the welcome the first time ever,
 /// What's New after an update.
@@ -147,20 +147,12 @@ fn fill_apps(apps: &gtk::Box) {
 /// Updated at release time, with `RELEASE_NAME`.
 const NEW: &[(&str, &str)] = &[
     (
-        "Continue where you left off",
-        "Press Ctrl+K with nothing typed: the first line is the newest thing any of your apps can resume. Enter opens it. Or run porog --continue from a keyboard shortcut.",
+        "One GitHub sign-in, from the menu",
+        "Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their backups. Choose GitHub sign-in in the menu to sign in or out for all of them, and see which account is signed in.",
     ),
     (
-        "Just type to search",
-        "A letter typed anywhere in the window starts a search. A row's note and What's New keys are now Alt+N and Alt+W.",
-    ),
-    (
-        "Leave a note without the window",
-        "The tray menu's Leave a note opens a small box for any app, and so does porog --note=zerkalo.",
-    ),
-    (
-        "Start at login, if you want it",
-        "Off by default. In the menu, with the tray icon on, Porog waits quietly in the tray after you log in and shows no window until you ask.",
+        "Porog never uses it",
+        "Porog only looks after the sign-in for the other apps. It needs network and keyring access for this, and nothing else changed.",
     ),
 ];
 

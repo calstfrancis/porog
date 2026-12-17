@@ -1,4 +1,4 @@
-# Porog v0.8.0 "Short Step"
+# Porog v0.9.0 "Spare Key"
 
 Install via Flatpak:
 
@@ -18,16 +18,11 @@ flatpak update io.github.calstfrancis.Porog
 
 ### What's new
 
-A shorter way back. Press Ctrl+K with nothing typed and the first line is *Continue*: the newest thing any of your apps can resume, by the time each app wrote for it. Enter opens it. `porog --continue` does the same with no window, so one keyboard shortcut can take you straight back.
 
-A letter typed anywhere in the window now starts a search, so there is no shortcut to remember first. To make room, a row's note and What's New keys became Alt+N and Alt+W.
+One GitHub sign-in, from Porog. Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their backups, and the menu's *GitHub sign-in* can now sign in or out for all of them. The window says which account is signed in, or shows the code to enter on GitHub with *Open GitHub* and *Copy code*. Under the menu row a quiet line says whether you are signed in.
 
-The tray menu has *Leave a note*, and so does `porog --note=zerkalo`: a small box that writes the same note a row's ⋯ menu does, without opening the window.
+Porog itself never uses the sign-in. The flatpak now asks for network access and the system keyring for it.
 
-*Start at login* (in the menu, off by default, needs the tray icon) starts Porog quietly after you log in: the tray icon, no window, until you ask. Your desktop may ask first.
-
-Also fixed: the tray menu could show older resume lines than the window.
-
-### Full changelog
+## Full changelog
 
 See [CHANGELOG.md](CHANGELOG.md).

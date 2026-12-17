@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "porog-ui-gtk"
-version = "0.8.0"
+version = "0.9.0"
 dependencies = [
  "fond-github",
  "futures-channel",
