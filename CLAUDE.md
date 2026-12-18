@@ -6,7 +6,7 @@ Fond suite app. This file only covers what is Porog-specific.
 ## What this app is
 
 The launcher and dashboard for the Fond suite (Zerkalo, Pereplyot, Kartoteka, Sputnik,
-Skrizhal). Read `PLAN.md` before any work: it holds the design principles (P1–P7), the
+Skrizhal, Podstrochnik). Read `PLAN.md` before any work: it holds the design principles (P1–P7), the
 data contract, the phases and the settled decisions.
 
 ## Rules that are easy to break
@@ -17,7 +17,8 @@ data contract, the phases and the settled decisions.
 - **The GitHub sign-in is the suite's, not Porog's.** `github.rs` keeps the shared token through
   `fond-github` (a shared fond-core crate, like `fond-status`, so P7 holds) and never uses it. Every call
   into `fond-github` blocks (keyring, HTTP): run it in `gio::spawn_blocking`.
-- **The five rows never reorder, hide or multiply.** `porog_core::APPS` is the order.
+- **The six rows never reorder, hide or multiply.** `porog_core::APPS` is the order. A new app's row
+  goes at the end, so no row or Alt+number moves. Search asks only apps in `search.rs` `SOURCES`.
 - **Nothing refreshes while the window is focused.** Refresh on focus gain only.
 - **Every command and file read runs off the GTK main thread** (`gio::spawn_blocking`),
   including `flatpak info` and launching.

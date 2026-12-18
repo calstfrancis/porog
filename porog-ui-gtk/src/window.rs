@@ -1,4 +1,4 @@
-//! The main window: the Now area, the five fixed app rows and the status bar.
+//! The main window: the Now area, the six fixed app rows and the status bar.
 //!
 //! ```text
 //! ┌──────────────────────────────────────────────────────┐
@@ -353,7 +353,7 @@ pub fn build(app: &adw::Application) {
     )));
 
     // One action does what a row's button says, by row index: the buttons, Enter on a row
-    // and Alt+1…5 all go through it, so they cannot behave differently.
+    // and Alt+1…6 all go through it, so they cannot behave differently.
     let row_action = |name: &str, act: fn(&AppRow)| {
         let action = gio::SimpleAction::new(name, Some(glib::VariantTy::INT32));
         action.connect_activate({

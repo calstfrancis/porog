@@ -299,14 +299,16 @@ fn ask_all(
     targets: &Rc<RefCell<Vec<Target>>>,
     groups: &Groups,
 ) {
-    for app in APPS.iter() {
+    // Only the apps with a search helper get a group; `index` below counts those, not rows.
+    let asked: Vec<_> = search::searchable_apps().collect();
+    for app in &asked {
         let rows = vec![heading_row(app.name), note_row("Asking…")];
         rows.iter().for_each(|row| list.append(row));
         groups.borrow_mut().push(rows);
     }
-    let waiting = Rc::new(Cell::new(APPS.len()));
+    let waiting = Rc::new(Cell::new(asked.len()));
     let found = Rc::new(Cell::new(0usize));
-    for index in 0..APPS.len() {
+    for index in 0..asked.len() {
         let query = query.to_string();
         let token = token.clone();
         let latest = latest.clone();

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] — Podstrochnik joins the window
+
+### Added
+- **A row for Podstrochnik**, below Skrizhal, so no other row or Alt+number moves. It opens Podstrochnik,
+  says when it is not installed, and offers *Resume* for the last passage you worked on (Podstrochnik 0.1.0
+  or later). Alt+6 opens it, and `porog --resume=podstrochnik` works from the command line. Podstrochnik
+  has no search helper yet, so Ctrl+K does not ask it.
+
 ## [0.9.0] "Spare Key" — 2026-12-17 — One GitHub sign-in, from Porog
 
 ### Added

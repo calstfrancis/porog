@@ -14,8 +14,8 @@ const KEYS: &[(&str, &str)] = &[
         "Do what the focused row's button says (Resume, Open or Install…)",
     ),
     (
-        "Alt+1 … Alt+5",
-        "The same for Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal",
+        "Alt+1 … Alt+6",
+        "The same for Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal, Podstrochnik",
     ),
     ("Alt+N", "Leave yourself a note on the focused row"),
     ("Alt+W", "What's new in the focused row's app"),

@@ -1,7 +1,7 @@
 # Porog
 
 Porog (порог, "threshold") is the way back into the Fond suite: one window with a fixed
-row for each of Sputnik, Pereplyot, Kartoteka, Zerkalo and Skrizhal.
+row for each of Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal and Podstrochnik.
 
 It is at an early stage. Each row opens its app, or says "Not installed", and shows what you
 were last doing there with a *Resume* button when the app can reopen it, and the top of the window
@@ -16,7 +16,7 @@ shows Sputnik's Now card. Ctrl+K searches the whole suite; see `PLAN.md`.
 | Alt+N / Alt+W | The focused row's note, or its app's What's New |
 | Just type | A letter or digit anywhere that is not a text box starts a search with it |
 | Ctrl+K | Search the suite. With nothing typed, the first line is *Continue*: the newest thing any app can resume. Enter opens the first result |
-| Alt+1 … Alt+5 | The same, for Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal |
+| Alt+1 … Alt+6 | The same, for Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal, Podstrochnik |
 
 A row's button says *Resume* (a soft filled button) when it can reopen what you were last doing, and
 *Open* (an outlined one) when it opens the app. Clicking an app's name always opens it plainly. The ⋯

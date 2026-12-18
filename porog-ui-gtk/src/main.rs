@@ -91,7 +91,7 @@ fn main() -> glib::ExitCode {
             "win.shortcuts",
             &["<Control>question", "<Control><Shift>slash"],
         );
-        // Alt+1…5 open the five apps, in row order.
+        // Alt+1…6 open the six apps, in row order.
         for index in 0..APPS.len() {
             app.set_accels_for_action(
                 &format!("win.open-app({index})"),

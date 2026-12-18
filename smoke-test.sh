@@ -34,6 +34,10 @@ JSON
 cat >"$W/status/pereplyot.json" <<JSON
 {"schema":1,"app":"pereplyot","resume":[{"title":"Book","at":"2026-11-10T11:00:00-04:00","args":["$W/docs/book.pdf"]}]}
 JSON
+# Podstrochnik resumes a passage, not a file: its args start with an option, so no path check.
+cat >"$W/status/podstrochnik.json" <<JSON
+{"schema":1,"app":"podstrochnik","resume":[{"title":"John 1:1-18","at":"2026-11-10T08:00:00-04:00","args":["--passage","John 1:1-18"]}]}
+JSON
 cat >"$W/session.conf" <<'CONF'
 <!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
 <busconfig><type>session</type><keep_umask/><listen>unix:tmpdir=/tmp</listen>
@@ -58,6 +62,10 @@ timeout 60 dbus-run-session --config-file="$W/session.conf" -- bash -c "
   sleep 2
   '$BIN' --continue
   sleep 2
+  '$BIN' --resume=podstrochnik
+  sleep 2
+  xdotool key alt+6
+  sleep 2
   '$BIN' --note=zerkalo
   sleep 2
   xwininfo -root -tree >'$W/windows.out' 2>/dev/null
@@ -77,6 +85,8 @@ check "asked Sputnik for the Now card" "--command=sputnik-now"
 check "--resume reached the running window and started Zerkalo" "run io.github.calstfrancis.Zerkalo $W/docs/essay.typ"
 if [ "$(cat "$W/bogus.exit" 2>/dev/null)" != 0 ]; then echo "ok   unknown option refused"; else echo "FAIL unknown option accepted"; fail=1; fi
 if grep -q 'Zerkalo' "$W/tray-menu.out" 2>/dev/null && grep -q 'Resume.*Essay' "$W/tray-menu.out"; then echo "ok   the tray menu lists installed apps, with a resume line"; else echo "FAIL tray menu"; cat "$W/tray-menu.out" 2>/dev/null | head -5; fail=1; fi
+check "--resume=podstrochnik reopened the passage in Podstrochnik" "run io.github.calstfrancis.Podstrochnik --passage John 1:1-18"
+if [ "$(grep -c -- "run io.github.calstfrancis.Podstrochnik --passage" "$W/flatpak.log")" -ge 2 ]; then echo "ok   Alt+6 does what Podstrochnik's row says"; else echo "FAIL Alt+6"; fail=1; fi
 check "--continue resumed the newest thing, in Pereplyot not Zerkalo" "run io.github.calstfrancis.Pereplyot $W/docs/book.pdf"
 if grep -q 'Leave a note' "$W/windows.out" 2>/dev/null; then echo "ok   --note opened the note box"; else echo "FAIL --note"; fail=1; fi
 if grep -q '"Search"' "$W/typed.out" 2>/dev/null; then echo "ok   typing a letter opened the search"; else echo "FAIL type to search"; fail=1; fi

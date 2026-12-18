@@ -112,7 +112,7 @@ pub fn show(parent: &adw::ApplicationWindow, first_run: bool) {
     window.present();
 }
 
-/// The five apps with whether each is installed, and what its row will show once it has been
+/// The six apps with whether each is installed, and what its row will show once it has been
 /// used. Installed-ness is asked off the main thread, so the window opens at once.
 fn fill_apps(apps: &gtk::Box) {
     let labels: Vec<gtk::Label> = porog_core::APPS
@@ -158,7 +158,7 @@ const NEW: &[(&str, &str)] = &[
 
 const TRY: &[(&str, &str)] = &[
     (
-        "Press Enter, or Alt+1 to 5",
+        "Press Enter, or Alt+1 to 6",
         "Does what the row's button says: Resume or Open.",
     ),
     (

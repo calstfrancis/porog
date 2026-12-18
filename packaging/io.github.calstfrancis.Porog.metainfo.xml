@@ -10,18 +10,18 @@
   <description>
     <p>
       Porog (порог — Russian for "threshold") is one quiet window for the Fond suite:
-      Sputnik, Pereplyot, Kartoteka, Zerkalo and Skrizhal. Each app has a row that is
+      Sputnik, Pereplyot, Kartoteka, Zerkalo, Skrizhal and Podstrochnik. Each app has a row that is
       always in the same place, and opens from there.
     </p>
     <p>Features:</p>
     <ul>
       <li>A fixed row for each Fond app, which says plainly when an app is not
       installed.</li>
-      <li>Fully usable from the keyboard: arrow keys and Enter, or Alt+1 to Alt+5.</li>
+      <li>Fully usable from the keyboard: arrow keys and Enter, or Alt+1 to Alt+6.</li>
       <li>Nothing on screen changes while you are looking at it.</li>
       <li>Resume: what you were last doing in each app, with a button that reopens it.</li>
       <li>Today: Sputnik's Now card at the top, in Sputnik's own words.</li>
-      <li>Ctrl+K searches all five apps at once.</li>
+      <li>Ctrl+K searches the apps that can be searched, all at once.</li>
       <li>System, Light and Dark themes.</li>
     </ul>
   </description>

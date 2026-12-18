@@ -114,12 +114,19 @@ pub fn answers(app: &App) -> bool {
     }
 }
 
+/// The apps search asks, in the order their groups are shown: every row that ships a search
+/// helper. Podstrochnik has none yet, so it is a row but not a group. [`ask_app`] takes an index
+/// into this list, not into [`APPS`].
+pub fn searchable_apps() -> impl Iterator<Item = &'static App> {
+    SOURCES.iter().map(|source| &APPS[source.app])
+}
+
 /// Whether `query` is worth asking: two or more characters once trimmed.
 pub fn is_askable(query: &str) -> bool {
     query.trim().chars().count() >= 2
 }
 
-/// Ask the app in row `index` alone, so a caller can show each app's answer as it arrives instead
+/// Ask the `index`th of [`searchable_apps`] alone, so a caller can show each app's answer as it arrives instead
 /// of waiting for the slowest. Blocks, so call it from a worker thread. Setting `cancel` kills
 /// the helper.
 pub fn ask_app(index: usize, query: &str, cancel: &AtomicBool) -> Group {
@@ -303,6 +310,13 @@ mod tests {
             names,
             ["Sputnik", "Pereplyot", "Kartoteka", "Zerkalo", "Skrizhal"]
         );
+    }
+
+    #[test]
+    fn apps_without_a_search_helper_are_not_asked() {
+        let names: Vec<_> = searchable_apps().map(|app| app.name).collect();
+        assert!(!names.contains(&"Podstrochnik"));
+        assert_eq!(names.len(), SOURCES.len());
     }
 
     #[test]

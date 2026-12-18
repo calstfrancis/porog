@@ -6,7 +6,7 @@
 //! `--continue` resumes the newest thing in any app, `--note=APP` opens a small box to leave
 //! that app a note, and `--background` starts quietly in the tray (what start-at-login runs). The
 //! app is named by its status name, as in the status files: `sputnik`, `pereplyot`,
-//! `kartoteka`, `zerkalo`, `skrizhal`.
+//! `kartoteka`, `zerkalo`, `skrizhal`, `podstrochnik`.
 
 use crate::APPS;
 

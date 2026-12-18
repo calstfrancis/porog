@@ -130,7 +130,7 @@ pub fn latest_resume(states: &[RowState]) -> Option<Continue> {
 }
 
 /// Read every app's row state at once and pick [`latest_resume`]. Blocks, so call it from a
-/// worker thread; the five `flatpak info` checks run side by side.
+/// worker thread; the six `flatpak info` checks run side by side.
 pub fn continue_target() -> Option<Continue> {
     let dir = status_dir();
     let sandboxed = crate::in_flatpak_sandbox();

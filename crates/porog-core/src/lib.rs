@@ -34,10 +34,11 @@ pub struct App {
     pub status_name: &'static str,
 }
 
-/// The five Fond apps, in the order their rows are shown: the order the work itself runs in
-/// (see what is due, read, cite, write), with the CV last. The order is part of the design:
-/// a row never moves, whatever was used most recently, so don't sort this at runtime.
-pub const APPS: [App; 5] = [
+/// The six Fond apps, in the order their rows are shown: the order the work itself runs in
+/// (see what is due, read, cite, write), then the CV, then Podstrochnik, added later at the
+/// end so no earlier row (or its Alt+number) moved. The order is part of the design: a row
+/// never moves, whatever was used most recently, so don't sort this at runtime.
+pub const APPS: [App; 6] = [
     App {
         name: "Sputnik",
         purpose: "Courses and schedule",
@@ -73,6 +74,13 @@ pub const APPS: [App; 5] = [
         first_use: "how many CV entries you have",
         status_name: "skrizhal",
     },
+    App {
+        name: "Podstrochnik",
+        purpose: "Greek and Hebrew exegesis",
+        flatpak_id: "io.github.calstfrancis.Podstrochnik",
+        first_use: "the last passage you worked on",
+        status_name: "podstrochnik",
+    },
 ];
 
 /// Something Porog asks an app for, which an older release of that app cannot answer.
@@ -98,6 +106,7 @@ const MIN_VERSIONS: &[(&str, Feature, &str)] = &[
     ("kartoteka", Feature::Status, "0.24.0"),
     ("zerkalo", Feature::Status, "0.57.2"),
     ("skrizhal", Feature::Status, "0.4.1"),
+    ("podstrochnik", Feature::Status, "0.1.0"),
     ("sputnik", Feature::Now, "0.24.2"),
     ("sputnik", Feature::Search, "0.25.0"),
     ("pereplyot", Feature::Search, "0.24.0"),
@@ -255,7 +264,14 @@ mod tests {
         let names: Vec<_> = APPS.iter().map(|app| app.name).collect();
         assert_eq!(
             names,
-            ["Sputnik", "Pereplyot", "Kartoteka", "Zerkalo", "Skrizhal"]
+            [
+                "Sputnik",
+                "Pereplyot",
+                "Kartoteka",
+                "Zerkalo",
+                "Skrizhal",
+                "Podstrochnik"
+            ]
         );
     }
 

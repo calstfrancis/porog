@@ -53,6 +53,7 @@ files = {
     "kartoteka": {"summary": "412 references"},
     "zerkalo": {"resume": [{"title": "An Example Essay", "detail": "example-essay.typ", "at": at(30), "args": [f"{work}/docs/example-essay.typ"]}]},
     "skrizhal": {"summary": "3 CV entries"},
+    "podstrochnik": {"summary": "2 notebooks", "resume": [{"title": "John 1:1-18", "detail": "Greek notebook", "at": at(240), "args": ["--passage", "John 1:1-18"]}]},
 }
 for app, body in files.items():
     json.dump({"schema": 1, "app": app, "written": at(5), **body}, open(f"{work}/status/{app}.json", "w"))
