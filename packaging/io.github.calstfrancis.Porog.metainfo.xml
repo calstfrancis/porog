@@ -37,6 +37,13 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.10.0" date="2026-12-19">
+      <description>
+        <p>0.10.0 "Sixth Door" — Podstrochnik joins the window: a sixth row, below Skrizhal, opens it and
+        offers Resume for the last passage you worked on. Alt+6 opens it; the other rows and their
+        Alt+numbers do not move.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-12-17">
       <description>
         <p>0.9.0 "Spare Key" — one GitHub sign-in, from Porog: the menu's GitHub sign-in signs Sputnik,

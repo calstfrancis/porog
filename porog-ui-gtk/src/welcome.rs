@@ -13,7 +13,7 @@ use porog_core::config::Config;
 
 use crate::VERSION;
 
-pub(crate) const RELEASE_NAME: &str = "Spare Key";
+pub(crate) const RELEASE_NAME: &str = "Sixth Door";
 
 /// Show the window if this version has not been seen: the welcome the first time ever,
 /// What's New after an update.
@@ -147,12 +147,12 @@ fn fill_apps(apps: &gtk::Box) {
 /// Updated at release time, with `RELEASE_NAME`.
 const NEW: &[(&str, &str)] = &[
     (
-        "One GitHub sign-in, from the menu",
-        "Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their backups. Choose GitHub sign-in in the menu to sign in or out for all of them, and see which account is signed in.",
+        "A row for Podstrochnik",
+        "Podstrochnik, for Greek and Hebrew exegesis, has its own row below Skrizhal. Resume reopens the last passage you worked on, and Alt+6 does the same.",
     ),
     (
-        "Porog never uses it",
-        "Porog only looks after the sign-in for the other apps. It needs network and keyring access for this, and nothing else changed.",
+        "Every other row stays where it was",
+        "The new row is at the end, so Alt+1 to Alt+5 still open the same apps. Podstrochnik cannot be searched from Porog yet.",
     ),
 ];
 

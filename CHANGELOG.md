@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] — Podstrochnik joins the window
+## [0.10.0] "Sixth Door" — 2026-12-19 — Podstrochnik joins the window
 
 ### Added
 - **A row for Podstrochnik**, below Skrizhal, so no other row or Alt+number moves. It opens Podstrochnik,

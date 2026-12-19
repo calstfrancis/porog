@@ -1,4 +1,4 @@
-# Porog v0.9.0 "Spare Key"
+# Porog v0.10.0 "Sixth Door"
 
 Install via Flatpak:
 
@@ -18,10 +18,9 @@ flatpak update io.github.calstfrancis.Porog
 
 ### What's new
 
+Podstrochnik joins the window. Podstrochnik, for Greek and Hebrew exegesis, has its own row below Skrizhal: it opens the app, says when it is not installed, and offers *Resume* for the last passage you worked on. Alt+6 opens it, and `porog --resume=podstrochnik` works from the command line.
 
-One GitHub sign-in, from Porog. Sputnik, Kartoteka and Zerkalo share one GitHub sign-in for their backups, and the menu's *GitHub sign-in* can now sign in or out for all of them. The window says which account is signed in, or shows the code to enter on GitHub with *Open GitHub* and *Copy code*. Under the menu row a quiet line says whether you are signed in.
-
-Porog itself never uses the sign-in. The flatpak now asks for network access and the system keyring for it.
+The new row is at the end, so every other row and its Alt+number stays where it was. Podstrochnik has no search helper yet, so Ctrl+K does not ask it.
 
 ## Full changelog
 
