@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- **Your Fond** in the menu. Pick a name for your Fond, such as svoboda, and Porog shows where your Fond folder (`~/Documents/fond-svoboda`) and your private backup repository (`fond-svoboda`) will be. The name is a label kept on this computer, not an account: no password, and nothing is sent anywhere. Porog only keeps the name; each app moves its own work into the folder when you ask it to, and nothing is moved or deleted from an app's old folder. The name can change until the folder or the backup exists.
+
 ### Security
 - **The GitHub sign-in's keyring connection is up to date.** The shared Fond GitHub sign-in now talks to the system keyring through zbus 6.9, clear of RUSTSEC-2026-0724, where one malformed D-Bus message could cut the app off from the keyring for the rest of the session. Your saved sign-in carries over as it is. The tray icon moves to the same fixed zbus.
 

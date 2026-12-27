@@ -330,6 +330,37 @@ pub fn build(
     });
     rows.append(&github_row);
     rows.append(&github_note);
+
+    // The Fond name, and under it the folder and backup it names, read each time the menu opens.
+    let fond_row = popover_button("Your Fond…");
+    let fond_note = gtk::Label::builder()
+        .label("")
+        .xalign(0.0)
+        .wrap(true)
+        .max_width_chars(28)
+        .margin_start(10)
+        .margin_end(10)
+        .css_classes(["caption", "fond-quiet"])
+        .build();
+    fond_row.connect_clicked({
+        let popover = popover.clone();
+        let window = window.clone();
+        move |_| {
+            popover.popdown();
+            gio::prelude::ActionGroupExt::activate_action(&window, "fond", None);
+        }
+    });
+    popover.connect_show({
+        let fond_note = fond_note.clone();
+        move |_| {
+            let fond_note = fond_note.clone();
+            glib::spawn_future_local(async move {
+                fond_note.set_label(&crate::fond::standing().await);
+            });
+        }
+    });
+    rows.append(&fond_row);
+    rows.append(&fond_note);
     rows.append(&popover_separator());
 
     let suite = popover_button("The suite");

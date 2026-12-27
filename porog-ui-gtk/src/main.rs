@@ -5,6 +5,7 @@
 
 mod autostart;
 mod changelog;
+mod fond;
 mod github;
 mod install;
 mod menu;
