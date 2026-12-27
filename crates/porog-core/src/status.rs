@@ -118,7 +118,7 @@ pub fn latest_resume(states: &[RowState]) -> Option<Continue> {
             else {
                 continue;
             };
-            if best.map_or(true, |(newest, _, _)| at > newest) {
+            if best.is_none_or(|(newest, _, _)| at > newest) {
                 best = Some((at, row, entry));
             }
         }
