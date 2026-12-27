@@ -17,5 +17,5 @@ porog-core = { path = "../crates/porog-core" }
 fond-github.workspace = true
 gtk4 = { version = "0.11", features = ["v4_10"] }
 libadwaita = { version = "0.9", features = ["v1_4"] }
-ksni = { version = "0.3.7", default-features = false, features = ["blocking", "async-io"] }
+ksni = { version = "0.4", default-features = false, features = ["blocking", "zruntime"] }
 futures-channel = "0.3"

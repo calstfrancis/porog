@@ -28,7 +28,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use gtk4 as gtk;
 use ksni::blocking::{Handle, TrayMethods};
-use ksni::menu::{StandardItem, SubMenu};
+use ksni::menu::{StandardItem, Submenu};
 use ksni::MenuItem;
 
 /// What a click in the tray menu asks for.
@@ -109,7 +109,7 @@ impl ksni::Tray for PorogTray {
     /// A left click drops the menu down instead of calling `activate` (SNI `ItemIsMenu`).
     const MENU_ON_ACTIVATE: bool = true;
 
-    fn activate(&mut self, _x: i32, _y: i32) {
+    fn activate(&mut self, _x: i32, _y: i32, _xdg_token: Option<String>) {
         send(TrayCmd::Show);
     }
 
@@ -118,7 +118,7 @@ impl ksni::Tray for PorogTray {
             StandardItem {
                 label: label.to_string(),
                 enabled,
-                activate: Box::new(move |_: &mut Self| send(cmd())),
+                activate: Box::new(move |_: &mut Self, _| send(cmd())),
                 ..Default::default()
             }
             .into()
@@ -130,7 +130,7 @@ impl ksni::Tray for PorogTray {
             menu.push(
                 StandardItem {
                     label: label(&line.text),
-                    activate: Box::new(move |_: &mut Self| send(TrayCmd::Open(index))),
+                    activate: Box::new(move |_: &mut Self, _| send(TrayCmd::Open(index))),
                     ..Default::default()
                 }
                 .into(),
@@ -139,7 +139,7 @@ impl ksni::Tray for PorogTray {
                 menu.push(
                     StandardItem {
                         label: format!("    {}", label(resume)),
-                        activate: Box::new(move |_: &mut Self| send(TrayCmd::Row(index))),
+                        activate: Box::new(move |_: &mut Self, _| send(TrayCmd::Row(index))),
                         ..Default::default()
                     }
                     .into(),
@@ -166,14 +166,14 @@ impl ksni::Tray for PorogTray {
                     let index = line.index;
                     StandardItem {
                         label: label(&line.text),
-                        activate: Box::new(move |_: &mut Self| send(TrayCmd::Note(index))),
+                        activate: Box::new(move |_: &mut Self, _| send(TrayCmd::Note(index))),
                         ..Default::default()
                     }
                     .into()
                 })
                 .collect();
             menu.push(
-                SubMenu {
+                Submenu {
                     label: "Leave a note".into(),
                     submenu: notes,
                     ..Default::default()

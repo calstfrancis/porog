@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+- **The GitHub sign-in's keyring connection is up to date.** The shared Fond GitHub sign-in now talks to the system keyring through zbus 6.9, clear of RUSTSEC-2026-0724, where one malformed D-Bus message could cut the app off from the keyring for the rest of the session. Your saved sign-in carries over as it is. The tray icon moves to the same fixed zbus.
+
 ## [0.10.0] "Sixth Door" — 2026-12-19 — Podstrochnik joins the window
 
 ### Added
