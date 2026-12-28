@@ -14,8 +14,8 @@ serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 # The status-file schema shared with the Fond apps, and the one GitHub sign-in they share, from
 # fond-core. One rev for both: a second rev breaks the offline flatpak build's single cargo source.
-fond-status = { git = "https://github.com/calstfrancis/fond-core", rev = "8108fb1c127d699dabaa009701749e531531f358" }
-fond-github = { git = "https://github.com/calstfrancis/fond-core", rev = "8108fb1c127d699dabaa009701749e531531f358" }
+fond-status = { git = "https://github.com/calstfrancis/fond-core", rev = "e96a43cb041f7d00e090ff815e7794df638f838a" }
+fond-github = { git = "https://github.com/calstfrancis/fond-core", rev = "e96a43cb041f7d00e090ff815e7794df638f838a" }
 # The Fond name a person picks (Your Fond…), from the same rev. Without its "git" feature:
 # Porog keeps only the name, so it links no libgit2.
-fond-backup = { git = "https://github.com/calstfrancis/fond-core", rev = "8108fb1c127d699dabaa009701749e531531f358", default-features = false }
+fond-backup = { git = "https://github.com/calstfrancis/fond-core", rev = "e96a43cb041f7d00e090ff815e7794df638f838a", default-features = false }

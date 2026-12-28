@@ -59,8 +59,10 @@ fn preview(raw: &str, docs: &Path) -> Result<String, String> {
 /// The name can change only while nothing carries it yet: no backup repository, no app moved
 /// in, and no folder on disk. After that, a rename is a separate step that renames the folder
 /// and the repository too, and Porog doesn't do it.
+/// The name can change only while nothing has used it: no backup repository, no app moved
+/// in (ever, even one since moved back out), and no folder made.
 fn can_rename(p: &Profile) -> bool {
-    p.repo.is_none() && p.moved_from.is_empty() && !p.folder.exists()
+    p.untouched() && !p.folder.exists()
 }
 
 struct Win {

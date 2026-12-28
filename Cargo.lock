@@ -353,7 +353,7 @@ checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 [[package]]
 name = "fond-backup"
 version = "0.1.0"
-source = "git+https://github.com/calstfrancis/fond-core?rev=8108fb1c127d699dabaa009701749e531531f358#8108fb1c127d699dabaa009701749e531531f358"
+source = "git+https://github.com/calstfrancis/fond-core?rev=e96a43cb041f7d00e090ff815e7794df638f838a#e96a43cb041f7d00e090ff815e7794df638f838a"
 dependencies = [
  "blake3",
  "serde",
@@ -364,7 +364,7 @@ dependencies = [
 [[package]]
 name = "fond-github"
 version = "0.1.0"
-source = "git+https://github.com/calstfrancis/fond-core?rev=8108fb1c127d699dabaa009701749e531531f358#8108fb1c127d699dabaa009701749e531531f358"
+source = "git+https://github.com/calstfrancis/fond-core?rev=e96a43cb041f7d00e090ff815e7794df638f838a#e96a43cb041f7d00e090ff815e7794df638f838a"
 dependencies = [
  "keyring-core",
  "reqwest",
@@ -379,7 +379,7 @@ dependencies = [
 [[package]]
 name = "fond-status"
 version = "0.1.0"
-source = "git+https://github.com/calstfrancis/fond-core?rev=8108fb1c127d699dabaa009701749e531531f358#8108fb1c127d699dabaa009701749e531531f358"
+source = "git+https://github.com/calstfrancis/fond-core?rev=e96a43cb041f7d00e090ff815e7794df638f838a#e96a43cb041f7d00e090ff815e7794df638f838a"
 dependencies = [
  "serde",
  "serde_json",
