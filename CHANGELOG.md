@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.11.0] "Shared Hearth" — 2026-12-28 — Your Fond, and a safer link to the keyring
 
 ### Added
 - **Your Fond** in the menu. Pick a name for your Fond, such as svoboda, and Porog shows where your Fond folder (`~/Documents/fond-svoboda`) and your private backup repository (`fond-svoboda`) will be. The name is a label kept on this computer, not an account: no password, and nothing is sent anywhere. Porog only keeps the name; each app moves its own work into the folder when you ask it to, and nothing is moved or deleted from an app's old folder. The name can change until the folder or the backup exists.

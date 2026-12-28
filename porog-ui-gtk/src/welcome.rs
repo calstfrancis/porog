@@ -13,7 +13,7 @@ use porog_core::config::Config;
 
 use crate::VERSION;
 
-pub(crate) const RELEASE_NAME: &str = "Sixth Door";
+pub(crate) const RELEASE_NAME: &str = "Shared Hearth";
 
 /// Show the window if this version has not been seen: the welcome the first time ever,
 /// What's New after an update.
@@ -147,12 +147,12 @@ fn fill_apps(apps: &gtk::Box) {
 /// Updated at release time, with `RELEASE_NAME`.
 const NEW: &[(&str, &str)] = &[
     (
-        "A row for Podstrochnik",
-        "Podstrochnik, for Greek and Hebrew exegesis, has its own row below Skrizhal. Resume reopens the last passage you worked on, and Alt+6 does the same.",
+        "Your Fond",
+        "Pick a name in the menu's Your Fond, and Porog shows where your Fond folder and its private backup repository will be. The other Fond apps can then move their work into that one folder when you ask them to.",
     ),
     (
-        "Every other row stays where it was",
-        "The new row is at the end, so Alt+1 to Alt+5 still open the same apps. Podstrochnik cannot be searched from Porog yet.",
+        "A safer link to the keyring",
+        "The shared GitHub sign-in reaches the system keyring through an updated connection. Your saved sign-in carries over as it is.",
     ),
 ];
 

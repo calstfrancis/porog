@@ -1,4 +1,4 @@
-# Porog v0.10.0 "Sixth Door"
+# Porog v0.11.0 "Shared Hearth"
 
 Install via Flatpak:
 
@@ -18,9 +18,9 @@ flatpak update io.github.calstfrancis.Porog
 
 ### What's new
 
-Podstrochnik joins the window. Podstrochnik, for Greek and Hebrew exegesis, has its own row below Skrizhal: it opens the app, says when it is not installed, and offers *Resume* for the last passage you worked on. Alt+6 opens it, and `porog --resume=podstrochnik` works from the command line.
+Your Fond. Pick a name for your Fond, such as svoboda, from the menu's *Your Fond*, and Porog shows where your Fond folder (`~/Documents/fond-svoboda`) and your private backup repository (`fond-svoboda`) will be. The name is a label kept on this computer, not an account. Sputnik, Kartoteka, Skrizhal, Zerkalo and Podstrochnik can then each move their work into that one folder, backed up to that one repository, when you ask them to; nothing is moved or deleted from an app's old folder. The name stays fixed once any app has used it.
 
-The new row is at the end, so every other row and its Alt+number stays where it was. Podstrochnik has no search helper yet, so Ctrl+K does not ask it.
+The shared GitHub sign-in now reaches the system keyring through zbus 6.9, clear of RUSTSEC-2026-0724. Your saved sign-in carries over as it is.
 
 ## Full changelog
 
