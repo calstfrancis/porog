@@ -13,7 +13,7 @@ use porog_core::config::Config;
 
 use crate::VERSION;
 
-pub(crate) const RELEASE_NAME: &str = "Shared Hearth";
+pub(crate) const RELEASE_NAME: &str = "Steady Hearth";
 
 /// Show the window if this version has not been seen: the welcome the first time ever,
 /// What's New after an update.
@@ -147,12 +147,8 @@ fn fill_apps(apps: &gtk::Box) {
 /// Updated at release time, with `RELEASE_NAME`.
 const NEW: &[(&str, &str)] = &[
     (
-        "Your Fond",
-        "Pick a name in the menu's Your Fond, and Porog shows where your Fond folder and its private backup repository will be. The other Fond apps can then move their work into that one folder when you ask them to.",
-    ),
-    (
         "A safer link to the keyring",
-        "The shared GitHub sign-in reaches the system keyring through an updated connection. Your saved sign-in carries over as it is.",
+        "The GitHub sign-in the Fond apps share reaches your system keyring through an updated library, so one message on the session bus can no longer cut Porog off from it. Your saved sign-in carries over as it is.",
     ),
 ];
 

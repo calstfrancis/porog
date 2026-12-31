@@ -1313,7 +1313,7 @@ dependencies = [
 
 [[package]]
 name = "porog-ui-gtk"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "fond-backup",
  "fond-github",

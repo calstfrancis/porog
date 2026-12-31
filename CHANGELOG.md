@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.1] "Steady Hearth" — 2026-12-31 — A safer link to the keyring
+
+### Security
+- **A safer link to the keyring.** The GitHub sign-in that every Fond app shares now reaches your system keyring through zbus 6.12, so a single message on the session bus can no longer cut Porog off from your saved sign-in or make it use up memory (RUSTSEC-2026-0740). Your sign-in carries over as it is.
+
 ## [0.11.0] "Shared Hearth" — 2026-12-28 — Your Fond, and a safer link to the keyring
 
 ### Added
